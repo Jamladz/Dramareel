@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "include": [
+    "/notify",
+    "/api/*",
+    "/tonconnect-manifest.json"
+  ],
+  "exclude": []
+}
