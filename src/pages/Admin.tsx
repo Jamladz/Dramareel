@@ -60,16 +60,9 @@ export const Admin = () => {
   useEffect(() => {
     const checkAuth = () => {
       const tg = (window as any).Telegram?.WebApp;
-      const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      
-      if (tg?.initDataUnsafe?.user) {
-        const username = tg.initDataUnsafe.user.username;
-        const ADMINS = ['sekanedr_is', 'ridha1993', 'Ridha1993'];
-        if (!username || !ADMINS.some(admin => admin.toLowerCase() === username.toLowerCase())) {
-          navigate('/');
-          return false;
-        }
-      } else if (!isLocalHost) {
+      const username = tg?.initDataUnsafe?.user?.username;
+
+      if (!username || username.toLowerCase() !== 'sekanedr_is') {
         navigate('/');
         return false;
       }

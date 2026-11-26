@@ -288,7 +288,7 @@ export const Profile = () => {
               </button>
             </div>
 
-            {tgUser?.username && ['sekanedr_is', 'ridha1993', 'Ridha1993'].some(u => u.toLowerCase() === tgUser.username.toLowerCase()) && (
+            {tgUser?.username?.toLowerCase() === 'sekanedr_is' && (
               <button 
                 onClick={() => navigate('/admin')}
                 className="flex items-center gap-1.5 bg-red-600/20 hover:bg-red-600/30 text-red-400 px-3.5 py-1.5 rounded-xl border border-red-500/30 active:scale-95 transition-all"

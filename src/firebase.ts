@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { initializeFirestore, getFirestore, collection, getDocs, doc, getDoc, setDoc, query, where, orderBy, limit, updateDoc, arrayUnion, arrayRemove, addDoc, serverTimestamp } from 'firebase/firestore';
+import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, getDocs, doc, getDoc, setDoc, query, where, orderBy, limit, updateDoc, arrayUnion, arrayRemove, addDoc, serverTimestamp } from 'firebase/firestore';
 import { getAuth, signInAnonymously, onAuthStateChanged, User } from 'firebase/auth';
 
 const firebaseConfig = {
@@ -17,7 +17,10 @@ const firestoreDatabaseId = "ai-studio-cineflow-1409744e-c8c4-4b03-b6b2-6884fbb3
 let db;
 try {
   db = initializeFirestore(app, {
-    experimentalAutoDetectLongPolling: true
+    experimentalAutoDetectLongPolling: true,
+    localCache: persistentLocalCache({
+      tabManager: persistentMultipleTabManager()
+    })
   }, firestoreDatabaseId);
 } catch (e) {
   db = getFirestore(app, firestoreDatabaseId);

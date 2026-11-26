@@ -219,6 +219,7 @@ export const useAppStore = create<AppState>()(
     {
       name: 'drama-reel-storage',
       partialize: (state) => ({ 
+        movies: state.movies,
         coins: state.coins, 
         transactions: state.transactions,
         unlockedEpisodes: state.unlockedEpisodes,

@@ -91,12 +91,15 @@ export const Home = () => {
   }
 
   if (movies.length === 0) {
+    const isAdmin = (window as any).Telegram?.WebApp?.initDataUnsafe?.user?.username?.toLowerCase() === 'sekanedr_is';
     return (
       <div className="min-h-screen bg-[#070709] flex flex-col items-center justify-center text-white/50 space-y-4 p-6 text-center">
         <p className="font-bold text-sm">{t('noContent', 'No content available')}</p>
-        <button onClick={() => navigate('/admin')} className="bg-red-600 hover:bg-red-500 px-5 py-2.5 rounded-xl text-white font-bold text-xs shadow-lg shadow-red-600/30 transition-all">
-          {t('goToAdmin', 'Go to Admin Panel')}
-        </button>
+        {isAdmin && (
+          <button onClick={() => navigate('/admin')} className="bg-red-600 hover:bg-red-500 px-5 py-2.5 rounded-xl text-white font-bold text-xs shadow-lg shadow-red-600/30 transition-all">
+            {t('goToAdmin', 'Go to Admin Panel')}
+          </button>
+        )}
       </div>
     );
   }

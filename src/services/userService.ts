@@ -1,11 +1,12 @@
-import { collection, getDocs, query, orderBy, doc, getDoc, setDoc, updateDoc, runTransaction } from 'firebase/firestore';
+import { collection, getDocs, query, orderBy, limit, doc, getDoc, setDoc, updateDoc, runTransaction } from 'firebase/firestore';
 import { db } from '../firebase';
 
 export async function getTelegramUsers() {
   try {
     const q = query(
       collection(db, 'users'),
-      orderBy('coins', 'desc')
+      orderBy('coins', 'desc'),
+      limit(200)
     );
     const snap = await getDocs(q);
     const users: any[] = [];
@@ -24,9 +25,21 @@ export async function getTelegramUsers() {
 
 export async function syncCoinsToFirebase(userId: string, coins: number, name?: string, completedEpisodes?: string[], writeAccessGranted?: boolean) {
   try {
+    if (!userId) return;
+    const epCount = completedEpisodes ? completedEpisodes.length : 0;
+    const syncSignature = `${coins}_${name || ''}_${epCount}_${writeAccessGranted === true ? '1' : '0'}`;
+    const storageKey = `dramareel_sync_sig_${userId}`;
+    try {
+      if (localStorage.getItem(storageKey) === syncSignature) {
+        return; // Skip redundant write/read when state has not changed
+      }
+    } catch (e) {}
+
     const userRef = doc(db, 'users', userId);
-    const snap = await getDoc(userRef);
-    const updateData: any = { coins };
+    const updateData: any = {
+      id: userId,
+      coins,
+    };
     if (name) {
       updateData.name = name;
     }
@@ -39,23 +52,10 @@ export async function syncCoinsToFirebase(userId: string, coins: number, name?: 
       updateData.telegramWriteAccessStatus = 'allowed';
     }
 
-    if (!snap.exists()) {
-      await setDoc(userRef, {
-        id: userId,
-        name: name || 'مستخدم',
-        coins: coins,
-        referralsCount: 0,
-        earnedReferralCoins: 0,
-        claimedMilestones: [],
-        createdAt: Date.now(),
-        completedEpisodes: completedEpisodes || [],
-        completedEpisodesCount: completedEpisodes ? completedEpisodes.length : 0,
-        writeAccessGranted: writeAccessGranted || false,
-        telegramWriteAccessStatus: writeAccessGranted ? 'allowed' : 'unknown'
-      });
-    } else {
-      await updateDoc(userRef, updateData);
-    }
+    await setDoc(userRef, updateData, { merge: true });
+    try {
+      localStorage.setItem(storageKey, syncSignature);
+    } catch (e) {}
   } catch (error) {
     console.error('Error syncing coins to firebase:', error);
   }
